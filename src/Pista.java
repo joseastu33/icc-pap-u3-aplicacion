@@ -1,7 +1,9 @@
 import java.awt.Color;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Pista {
     public static final int LADO = 28;
@@ -10,6 +12,7 @@ public class Pista {
     private String ganador;
     private boolean iniciada;
     private int secuencia;
+    private Set<HiloCorredor> setCorredores;
     
     public Pista(int meta){
         this.meta = meta;
@@ -27,8 +30,11 @@ public class Pista {
             return;
         }
         iniciada = true;
+        setCorredores = new HashSet<>(); //los HILOS NO se van a REPETIR
         for(Corredor c : corredores){
-            new HiloCorredor(this, c).start();
+            HiloCorredor hilo = new HiloCorredor(this, c);
+            setCorredores.add(hilo);
+            hilo.start();
         }
     }
     public synchronized boolean avanzar(Corredor c){
@@ -81,5 +87,19 @@ public class Pista {
 
             }
         } 
+    }
+
+    public void reiniciar() {
+        ganador = null;
+        iniciada = false;
+        secuencia = 0;
+        corredores.clear();
+        for(HiloCorredor proceso : setCorredores){
+            proceso.interrupt();
+        }
+        setCorredores.clear();
+        corredores.add(new Corredor("A", 0, Color.BLUE));
+        corredores.add(new Corredor("B", 0, Color.YELLOW));
+        iniciar();
     }
 }

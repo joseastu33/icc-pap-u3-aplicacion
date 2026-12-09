@@ -41,9 +41,6 @@ public class Ventana extends JFrame{
             controles.add(btnClonar);
         }
 
-
-
-
         controles.add(estado);
         //FRAME: Se agrega panel CONTROLES
         add(controles, BorderLayout.SOUTH);
@@ -66,6 +63,15 @@ public class Ventana extends JFrame{
             }
         });
         refresco.start();
+
+        JButton btnReiniciar = new JButton("Reiniciar");
+        btnReiniciar.addActionListener(e -> {
+            pista.reiniciar();
+            estado.setText("En carrera...");
+            refresco.restart();
+            lienzo.repaint();
+        });
+        controles.add(btnReiniciar);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
