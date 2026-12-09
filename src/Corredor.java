@@ -19,6 +19,14 @@ public class Corredor {
     public int pausa(){
         return ThreadLocalRandom.current().nextInt(60,160); //el calculo se realiza en cada HILO : YA NO en el MAIN
     }
-
+    //en lugar de implementar la interfaz clonable
+    //creo MI PROPIO METODO DE COPIA
+    //el metodo copiar termina siendo el PATRON PROTOTYPE
+    //para clonar el corredor con un metodo explicito
+    //explícito porque DESARROLLE MI PROPIO metodo sin
+    //sin implementar la INTERFAZ Clonable
+    public Corredor copiar(String name){
+        return new Corredor(name, this.x, this.color);
+    }
 
 }

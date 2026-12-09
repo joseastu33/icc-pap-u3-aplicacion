@@ -9,6 +9,7 @@ public class Pista {
     private final List<Corredor> corredores;
     private String ganador;
     private boolean iniciada;
+    private int secuencia;
     
     public Pista(int meta){
         this.meta = meta;
@@ -60,7 +61,25 @@ public class Pista {
         .map(c -> new Estado(c.nombre, c.x, c.color))
         .toList(), ganador);
     }
+
     public int meta(){
         return meta;
+    }
+    public synchronized void clonar(String nombre){
+        if(!iniciada || ganador != null){
+            return;
+        }
+        for(Corredor c : corredores){
+            if(c.nombre.equals(nombre)){
+                //clonado LA INSTANCIA de CORREDOR
+                Corredor clone = c.copiar(nombre + " - " +  (++secuencia));
+                corredores.add(clone);
+                //con el clone dentro del for CLONO MIENTRAS ESTOY EN EL BUCLE y no puedo hacer eso
+                //nuevo hilo con la info del corredor clonado
+                new HiloCorredor(this, clone).start();
+                return; //no pregunto por el resto
+
+            }
+        } 
     }
 }
