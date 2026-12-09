@@ -4,6 +4,9 @@ public class Corredor {
     final String nombre;
     final Color color;
     int x;
+    private final Velocidad normal = new VelocidadNormal();
+    private Velocidad velocidad = normal;
+
 
     public Corredor(String nombre, int x, Color color){
         this.nombre = nombre;
@@ -16,8 +19,9 @@ public class Corredor {
         //ahora va a tomar el HILO CORREDOR
     }
 
-    public int pausa(){
-        return ThreadLocalRandom.current().nextInt(60,160); //el calculo se realiza en cada HILO : YA NO en el MAIN
+    public long pausa(){
+        //return ThreadLocalRandom.current().nextInt(60,160); //el calculo se realiza en cada HILO : YA NO en el MAIN
+        return velocidad.pausa();
     }
     //en lugar de implementar la interfaz clonable
     //creo MI PROPIO METODO DE COPIA
@@ -25,8 +29,12 @@ public class Corredor {
     //para clonar el corredor con un metodo explicito
     //explícito porque DESARROLLE MI PROPIO metodo sin
     //sin implementar la INTERFAZ Clonable
+
     public Corredor copiar(String name){
         return new Corredor(name, this.x, this.color);
+    }
+    public void acelerar(boolean activo){
+        velocidad = activo ? new VelocidadRapida(normal) : normal;
     }
 
 }

@@ -13,6 +13,7 @@ public class Pista {
     private boolean iniciada;
     private int secuencia;
     private Set<HiloCorredor> setCorredores;
+    private boolean primary;
     
     public Pista(int meta){
         this.meta = meta;
@@ -36,6 +37,11 @@ public class Pista {
             setCorredores.add(hilo);
             hilo.start();
         }
+    
+        return;
+        //al reiniciar de nuevo 
+        //bandera, si estuvo en rojo inicio en azul
+        //si estuvo en verde inicio en amarillo
     }
     public synchronized boolean avanzar(Corredor c){
         if(ganador != null){
@@ -86,20 +92,30 @@ public class Pista {
                 return; //no pregunto por el resto
 
             }
-        } 
+        }
+
     }
 
     public void reiniciar() {
         ganador = null;
         iniciada = false;
         secuencia = 0;
+        primary =! primary;
         corredores.clear();
         for(HiloCorredor proceso : setCorredores){
+
             proceso.interrupt();
         }
         setCorredores.clear();
-        corredores.add(new Corredor("A", 0, Color.BLUE));
-        corredores.add(new Corredor("B", 0, Color.YELLOW));
+        corredores.add(new Corredor("A", 0, primary? Color.BLUE : Color.RED));
+        corredores.add(new Corredor("B", 0, primary? Color.GREEN : Color.YELLOW));
         iniciar();
+    }
+
+    public synchronized void acelerar(String nombre){
+        for(Corredor corredor : corredores){
+            corredor.acelerar(ganador == null && corredor.nombre.equals(nombre));
+        }
+        
     }
 }
