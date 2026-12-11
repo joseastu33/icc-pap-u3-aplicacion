@@ -1,6 +1,7 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -27,6 +28,8 @@ public class Ventana extends JFrame{
     private float progresoTransformacion = 0f;
     private float objetivoTransformacion = 0f;
     private Timer timerTransformacion;
+    private final FondoDiscoDecorador fondo = new FondoDiscoDecorador(new FondoNormal());
+    private boolean discoActivo = false;
 
     public Ventana(Pista pista){
         super("Carrera de Hilos");
@@ -36,6 +39,8 @@ public class Ventana extends JFrame{
             @Override
             protected void paintComponent(Graphics g){
                 super.paintComponent(g);
+                g.setColor(fondo.obtenerColor());
+                g.fillRect(0, 0, getWidth(), getHeight());
                 dibujar(g, pista.vista());
             }
         };
@@ -55,7 +60,7 @@ public class Ventana extends JFrame{
             }
             lienzo.repaint();
         });
-        lienzo.setBackground(Color.WHITE);
+        //lienzo.setBackground(Color.WHITE);
         lienzo.setPreferredSize(new Dimension(IZQ+pista.meta()+65, 300));
         lienzo.addMouseMotionListener(new MouseMotionAdapter() {
             
@@ -72,7 +77,7 @@ public class Ventana extends JFrame{
             }
         });
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
-        JPanel controles = new JPanel();
+        JPanel controles = new JPanel(new FlowLayout(FlowLayout.CENTER));
         JButton btnTransformarTriangulo = new JButton("Triangulos");
         btnTransformarTriangulo.addActionListener(e -> {
            objetivoTransformacion = 1f;
@@ -89,6 +94,20 @@ public class Ventana extends JFrame{
             }
         });
         controles.add(btnVolverCuadrados);
+        JButton btnDisco = new JButton("Disco");
+        btnDisco.addActionListener(e -> {
+            if(!discoActivo){
+                fondo.activar();
+                discoActivo = true;
+                btnDisco.setText("Undisco");
+            } else {
+                fondo.detener();
+                discoActivo = false;
+                btnDisco.setText("Disco");;
+            }
+            lienzo.repaint();
+        });
+        controles.add(btnDisco);
         for(String name : new String[]{"A", "B"}){
             JButton btnClonar = new JButton("Clonar "+ name);
             btnClonar.addActionListener(e -> {
@@ -217,6 +236,9 @@ public class Ventana extends JFrame{
         }
         g.setColor(c.color());
         g.fillPolygon(xActual, yActual, 4);
+    }
+    public void prueba() {
+        FondoNormal fondoPrueba = new FondoNormal();
     }
     
 }
