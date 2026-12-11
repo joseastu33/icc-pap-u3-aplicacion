@@ -14,6 +14,7 @@ public class Pista {
     private int secuencia;
     private Set<HiloCorredor> setCorredores;
     private boolean primary;
+    private long generacionHilos = 0;
     
     public Pista(int meta){
         this.meta = meta;
@@ -33,7 +34,7 @@ public class Pista {
         iniciada = true;
         setCorredores = new HashSet<>(); //los HILOS NO se van a REPETIR
         for(Corredor c : corredores){
-            HiloCorredor hilo = new HiloCorredor(this, c);
+            HiloCorredor hilo = new HiloCorredor(this, c, generacionHilos);
             setCorredores.add(hilo);
             hilo.start();
         }
@@ -43,10 +44,11 @@ public class Pista {
         //bandera, si estuvo en rojo inicio en azul
         //si estuvo en verde inicio en amarillo
     }
-    public synchronized boolean avanzar(Corredor c){
-        if(ganador != null){
+    public synchronized boolean avanzar(Corredor c, long version){
+        if(version != generacionHilos || ganador != null){
             return false;
-        } 
+        }
+        
         c.x = Math.min(meta-LADO, c.x + c.paso()); //100-28 , c.paso da un NUMERO ALEATORIO
         if(c.x + LADO >= meta){
             ganador = c.nombre;
@@ -88,15 +90,17 @@ public class Pista {
                 corredores.add(clone);
                 //con el clone dentro del for CLONO MIENTRAS ESTOY EN EL BUCLE y no puedo hacer eso
                 //nuevo hilo con la info del corredor clonado
-                new HiloCorredor(this, clone).start();
-                return; //no pregunto por el resto
-
+                HiloCorredor hilo = new HiloCorredor(this, clone, generacionHilos);
+                setCorredores.add(hilo);
+                hilo.start();
+                return;
             }
         }
 
     }
 
     public void reiniciar() {
+        generacionHilos++;
         ganador = null;
         iniciada = false;
         secuencia = 0;

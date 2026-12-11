@@ -9,18 +9,20 @@ public class HiloCorredor extends Thread{
     //el objeto CORREDOR tiene la INFORMACION del PROCESO
     private final Pista pista;
     private final Corredor corredor; 
+    private final long generacionHilos;
     //inyectar las dependencias
-    public HiloCorredor(Pista pista, Corredor corredor){
+    public HiloCorredor(Pista pista, Corredor corredor, long generacionHilos){
         super(corredor.nombre);
         this.corredor = corredor;
         this.pista = pista;
+        this.generacionHilos = generacionHilos;
     }
 
     //al ser un hilo: sobreescribir el RUN
     @Override
     public void run(){
         try{
-            while(pista.avanzar(corredor)){
+            while(pista.avanzar(corredor, generacionHilos)){
                 Thread.sleep(pista.pausa(corredor));
             }
         } catch (Exception e){

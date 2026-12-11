@@ -24,6 +24,9 @@ public class Ventana extends JFrame{
     private static final int IZQ = 65;
     private static  final int ALTO = 55;
     private Point mouse;
+    private float progresoTransformacion = 0f;
+    private float objetivoTransformacion = 0f;
+    private Timer timerTransformacion;
 
     public Ventana(Pista pista){
         super("Carrera de Hilos");
@@ -36,6 +39,22 @@ public class Ventana extends JFrame{
                 dibujar(g, pista.vista());
             }
         };
+        timerTransformacion = new Timer(30, e -> {
+            if(progresoTransformacion < objetivoTransformacion){
+                progresoTransformacion += 0.015f;
+                if(progresoTransformacion >= objetivoTransformacion){
+                    progresoTransformacion = objetivoTransformacion;
+                    timerTransformacion.stop();
+                }
+            } else if(progresoTransformacion >  objetivoTransformacion){
+                progresoTransformacion -= 0.015f;
+                if(progresoTransformacion <= objetivoTransformacion){
+                    progresoTransformacion = objetivoTransformacion;
+                    timerTransformacion.stop();
+                }
+            }
+            lienzo.repaint();
+        });
         lienzo.setBackground(Color.WHITE);
         lienzo.setPreferredSize(new Dimension(IZQ+pista.meta()+65, 300));
         lienzo.addMouseMotionListener(new MouseMotionAdapter() {
@@ -54,7 +73,22 @@ public class Ventana extends JFrame{
         });
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
         JPanel controles = new JPanel();
-
+        JButton btnTransformarTriangulo = new JButton("Triangulos");
+        btnTransformarTriangulo.addActionListener(e -> {
+           objetivoTransformacion = 1f;
+           if(!timerTransformacion.isRunning()){
+            timerTransformacion.start();
+           }
+        });
+        controles.add(btnTransformarTriangulo);
+        JButton btnVolverCuadrados = new JButton("Vuelta Cuadrados");
+        btnVolverCuadrados.addActionListener(e -> {
+            objetivoTransformacion = 0f;
+            if(!timerTransformacion.isRunning()){
+                timerTransformacion.start();
+            }
+        });
+        controles.add(btnVolverCuadrados);
         for(String name : new String[]{"A", "B"}){
             JButton btnClonar = new JButton("Clonar "+ name);
             btnClonar.addActionListener(e -> {
@@ -62,6 +96,11 @@ public class Ventana extends JFrame{
             controles.add(btnClonar);
         }
         //v3.0.1
+        //3 versiones para el dia viernes
+        //4.0.1 en lugar de hacer cuadrados hago otra cosa (cambios a la interfaz, cualquier cambio)
+        //4.0.2 propuesta de cambio personal
+        //4.0.3 propuesta adicional de cambio personal
+        //README: DESCRIBIR que HACE LA VERSION 3, VERSION 2,
         controles.add(estado);
         //FRAME: Se agrega panel CONTROLES
         add(controles, BorderLayout.SOUTH);
@@ -89,6 +128,8 @@ public class Ventana extends JFrame{
         JButton btnReiniciar = new JButton("Reiniciar");
         btnReiniciar.addActionListener(e -> {
             pista.reiniciar();
+            timerTransformacion.stop();
+            progresoTransformacion = 0f;
             estado.setText("En carrera...");
             refresco.restart();
             lienzo.repaint();
@@ -111,9 +152,24 @@ public class Ventana extends JFrame{
             g.setColor(Color.LIGHT_GRAY);
             g.drawLine(IZQ, y+35, metaX, y+35);
             g.setColor(c.color());
-            g.fillRect(IZQ+c.x(), y, Pista.LADO, Pista.LADO);
+            dibujarTransformacion(g, c, y);
             y += ALTO;
         }
+    }
+    public void dibujarTriangulos(Graphics g, Pista.Estado c, int y){
+        g.setColor(c.color());
+        int[] xPuntos = { //arreglo de los valores para DIBUJAR TRIANGULOS
+            IZQ + c.x(),
+            IZQ + c.x(),
+            IZQ + c.x() + Pista.LADO
+        };
+        int[] yP = {
+            y,
+            y + Pista.LADO,
+            y + Pista.LADO/2
+        };
+        
+        g.fillPolygon(xPuntos, yP, 3);
     }
     private void actualizarMouse(Pista.Vista vista){
         String seleccionado = null;
@@ -126,6 +182,41 @@ public class Ventana extends JFrame{
             y+= ALTO;
         }
         pista.acelerar(seleccionado);
+    }
+    private void dibujarTransformacion(Graphics g, Pista.Estado c, int y){
+        int tam = Pista.LADO;
+        int[] xCuadrado = {
+            IZQ + c.x(),
+            IZQ + c.x() + tam,
+            IZQ + c.x() + tam,
+            IZQ + c.x()
+        };
+        int[] yCuadrado = {
+            y,
+            y,
+            y + tam,
+            y + tam
+        };
+        int[] xTriangulo = {
+            IZQ + c.x(),
+            IZQ + c.x(),
+            IZQ + c.x() + tam,
+            IZQ + c.x()
+        };
+        int[] yTriangulo = {
+            y,
+            y + tam,
+            y + tam/2,
+            y
+        };
+        int[] xActual = new int[4];
+        int[] yActual = new int[4];
+        for(int i = 0; i < 4; i++){
+            xActual[i] = (int) (xCuadrado[i] + (xTriangulo[i] - xCuadrado[i])* progresoTransformacion);
+            yActual[i] = (int) (yCuadrado[i] + (yTriangulo[i] - yCuadrado[i])*progresoTransformacion);
+        }
+        g.setColor(c.color());
+        g.fillPolygon(xActual, yActual, 4);
     }
     
 }
