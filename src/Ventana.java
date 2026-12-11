@@ -16,6 +16,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
+import java.awt.AlphaComposite;
+import java.awt.Graphics2D;
 
 public class Ventana extends JFrame{
     private final Pista pista;
@@ -30,6 +32,8 @@ public class Ventana extends JFrame{
     private Timer timerTransformacion;
     private final FondoDiscoDecorador fondo = new FondoDiscoDecorador(new FondoNormal());
     private boolean discoActivo = false;
+    private boolean efectoFantasma = false;
+
 
     public Ventana(Pista pista){
         super("Carrera de Hilos");
@@ -122,6 +126,13 @@ public class Ventana extends JFrame{
         //README: DESCRIBIR que HACE LA VERSION 3, VERSION 2,
         controles.add(estado);
         //FRAME: Se agrega panel CONTROLES
+        JButton btnFantasma = new JButton("Estela fantasma");
+        btnFantasma.addActionListener(e -> {
+            efectoFantasma = !efectoFantasma;
+            btnFantasma.setText(efectoFantasma ?  "Desactivar fantasma": "Modo fantasma");
+            lienzo.repaint();
+        } );
+        controles.add(btnFantasma);
         add(controles, BorderLayout.SOUTH);
         Timer refresco = new Timer(30, null);
         refresco.addActionListener(e -> {
@@ -203,6 +214,9 @@ public class Ventana extends JFrame{
         pista.acelerar(seleccionado);
     }
     private void dibujarTransformacion(Graphics g, Pista.Estado c, int y){
+        if(efectoFantasma){
+            dibujarFantasma(g, c, y); //la estela SEGUIRA el movimiendo del CORREDOR
+        }
         int tam = Pista.LADO;
         int[] xCuadrado = {
             IZQ + c.x(),
@@ -239,6 +253,32 @@ public class Ventana extends JFrame{
     }
     public void prueba() {
         FondoNormal fondoPrueba = new FondoNormal();
+    }
+    public void dibujarFantasma(Graphics g, Pista.Estado c, int y){
+        Graphics2D graph2D = (Graphics2D) g.create();
+        int[] desplazamientos = {24, 16, 8};
+        float[] transparencias = {0.12f, 0.25f, 0.40f};
+        for(int i = 0; i < desplazamientos.length; i++){
+            Graphics2D copiaG = (Graphics2D) graph2D.create();
+            copiaG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, transparencias[i]));
+            copiaG.translate(-desplazamientos[i], 0);
+            copiaG.setColor(c.color());
+            int tam = Pista.LADO;
+            if(progresoTransformacion < 0.5f){
+                copiaG.fillRect(IZQ + c.x(), y, tam, tam);
+            } else {
+                int[] x = {
+                    IZQ + c.x(),
+                    IZQ + c.x(),
+                    IZQ + c.x() + tam
+                };
+                int[] yp = {
+                    y, y+tam, y + tam/2
+                };
+                copiaG.fillPolygon(x, yp, 3);
+            }
+            copiaG.dispose();
+        }
     }
     
 }
